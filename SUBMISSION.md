@@ -1,50 +1,48 @@
 # Problem 4: Real-Time Call Transcript Compliance Auditor
 
-- **Candidate Name:** `[CANDIDATE_NAME]`
-- **Institution & Roll ID:** `[INSTITUTION] | [ROLL_ID]`
-- **GitHub Link:** `[GITHUB_REPO_URL]`
-- **Target Commit Hash:** `[TARGET_COMMIT_HASH]`
+- **Candidate Name:** Somya Paniya
+- **Institution & Roll ID:** VIT Bhopal | 23BAI10140
+- **GitHub Link:** https://github.com/SomyaPaniya/yubi-challenge-4
+- **Target Commit Hash:** [FINAL_SHA]
 
 ## 1. Problem Definition
-Financial customer-support calls must be audited for agent PII leaks (credit cards, Aadhaar, PAN, OTP/CVV), guaranteed-return or risk-free claims, abusive language, and procedural disclosures (recording notice and identity verification prior to sharing account details). Naive regex scanners miss adversarial obfuscations—homoglyphs, leetspeak, zero-width characters, spaced letters, spoken numbers, and split-turn leaks—while flagging benign disclaimers and customer-spoken PII.
+Financial support calls must be audited for agent PII leaks (credit cards, Aadhaar, PAN, OTP/CVV), guaranteed-return or risk-free claims, abusive language, and procedural disclosures (recording notice and identity verification before account details). Naive regex scanners miss adversarial obfuscations—homoglyphs, leetspeak, zero-width characters, spaced letters, spoken digits, and split-turn leaks—while false-flagging benign disclaimers and customer-spoken PII.
 
 ## 2. Solution Approach with Use Case
-We built a two-stage, fail-closed compliance auditor (`yubi-challenge-4`) tailored to retail banking and wealth support transcripts. Stage 1 enforces deterministic YAML-driven rules and a per-call state machine across both raw and adversarially normalized text. Stage 2 applies a lightweight hashed character n-gram classifier to catch subtle linguistic risk that evades static patterns without ever downgrading Stage 1 hits.
+We built a deterministic-first, fail-closed compliance auditor (`yubi-challenge-4`) for retail banking and wealth support transcripts. Stage 1 enforces YAML-driven rules and a chronological per-call state machine across both raw and adversarially normalized text. Stage 2 applies a lightweight hashed character n-gram classifier to escalate subtle residual risk without ever downgrading Stage 1 hits.
 
 ## 3. User Interface Design
-The primary operator interface is the structured CLI audit report emitted by `python -m auditor.demo` (JSON summary of call volume, elapsed time, counts by `VerdictStatus` and `rule_id`, held-out precision/recall, `p50`/`p95`/`p99` latency, shedding/timeout counters, and `AuditLog` integrity) alongside `make bench` producing `bench_results.md` and `bench_results.json` for regression tracking.
+The primary interface is the structured CLI JSON report from `python -m auditor.demo` (call counts by `VerdictStatus` and `rule_id`, held-out precision/recall, `p50`/`p95`/`p99` latency, shedding/timeout counts, and `AuditLog` integrity), paired with `make bench` producing `bench_results.md` and `bench_results.json`.
 
 ## 4. System Architecture & Technical Approach
-- **Normalization (`normalize.py`):** Applies NFKC, strips zero-width characters, folds Cyrillic/Greek homoglyphs, collapses spaced-out letters (preserving `"I"` and article `"a"`), folds context-aware leetspeak (preserving PANs and multi-digit IDs), and converts spoken digit words (`double`/`triple`, contextual `oh`) to digits.
-- **Stage 1 (`rules.py`, `rules/default.yaml`):** Validates cards with Luhn, Aadhaar with Verhoeff, PAN via regex, OTP/CVV, guaranteed-return promises (with clause-level disclaimer exclusions), abusive terms, and chronological state transitions on `AGENT` turns and adjacent `AGENT` windows.
-- **Stage 2 (`semantic.py`):** Stdlib-only hashed char 3–5 gram logistic regression (`16384` buckets) trained at startup on seeded `TRAIN` generator output. Escalation-only (`PASS` → `FLAG`).
-- **Pipeline & Log (`pipeline.py`, `auditlog.py`):** Bounded `asyncio.Queue` with `N` workers sheds Stage 2 under pressure, times out slow calls to `NEEDS_REVIEW`, and persists hash-chained JSONL records keyed by `sha256(call_id + transcript_hash + ruleset_version)`.
+- **Normalization (`normalize.py`):** Applies NFKC, strips zero-width characters, folds Cyrillic/Greek homoglyphs, collapses spaced letters (preserving `"I"` and article `"a"`), folds context-aware leetspeak (preserving 4+ digit IDs and PANs), and converts spoken digit words (`double`/`triple`, contextual `oh`).
+- **Stage 1 (`rules.py`, `rules/default.yaml`):** Validates credit cards (Luhn), Aadhaar (Verhoeff), PAN, OTP/CVV, generalized promise/zero-loss/numeric-commitment rules (with clause-level disclaimer exclusions), abusive terms, and state transitions on `AGENT` turns and adjacent `AGENT` windows.
+- **Stage 2 (`semantic.py`):** Stdlib-only hashed char 3–5 gram logistic regression (`16384` buckets) trained at startup on seeded `TRAIN` calls; escalation-only (`PASS` → `FLAG`).
+- **Pipeline & Log (`pipeline.py`, `auditlog.py`):** Bounded `asyncio.Queue` with `N` workers sheds Stage 2 under saturation, maps timeouts/exceptions to `NEEDS_REVIEW`, and writes hash-chained JSONL keyed by `sha256(call_id + transcript_hash + ruleset_version)`.
 
 ## 5. Invariants, Concurrency & Edge Conditions
-Verified by 31 automated `pytest` tests (`tests/test_invariants.py`, `tests/test_edge.py`, `tests/test_adversarial.py`, `tests/test_rules_unit.py`):
-- Stage 1 retains 100% recall on `HARD` violations even when queue saturation sheds Stage 2.
-- Timeouts and exceptions fail closed to `NEEDS_REVIEW`.
-- Stage 2 cannot downgrade `BLOCK` or `FLAG`.
-- Concurrent duplicate writes (`50x`) produce 1 log entry; `N` unique concurrent writes produce `N` verified entries.
-- Deterministic outputs across repeated runs; 5,000-call burst sustains `p99 < 50ms` within queue bounds.
-- Edge cases tested: empty calls, 1MB transcripts, odd Unicode/RTL/emojis, 1-turn calls, and disclosures given *after* account details.
+Proven across 33 `pytest` tests (`test_promise_recall.py`, `test_adversarial.py`, `test_invariants.py`, `test_edge.py`, `test_rules_unit.py`):
+- Stage 1 alone (Stage 2 disabled) achieves `100%` recall on `HARD` promises in both `held_out` and independent `unseen` splits, and `>= 0.98` precision on benign disclaimers.
+- Stage 1 retains `100%` recall on `HARD` violations when queue saturation sheds Stage 2.
+- Timeouts/exceptions fail closed to `NEEDS_REVIEW`; Stage 2 cannot downgrade `BLOCK` or `FLAG`.
+- Concurrent `50x` duplicates emit `1` log record; `N` concurrent unique calls emit `N` records passing `verify_integrity()`.
+- Deterministic verdicts; 5,000-call burst stays within queue bounds (`<= 128`) at `p99 < 50ms`.
+- Edge cases pass: empty call, 1MB transcript, odd Unicode/RTL/emojis, 1-turn call, and late disclosure after account info.
 
-## 6. Empirical Benchmarks
-Measured via `make bench` (`bench_results.json`, `seed=2026`, 8 workers, Windows 11, Python 3.14.5, 8 logical cores; total runtime `43.52s`, baseline `100k/day = 1.1574 calls/s`):
-- **`steady_load_100k_day`:** `1.39 ± 0.00 calls/s` (`1.20x` headroom), `p50=5.53ms`, `p99=8.60ms`, queue `1.0/64`, `0.0%` shed.
-- **`10x_peak`:** `11.85 ± 0.01 calls/s` (`10.24x` headroom), `p50=4.49ms`, `p99=7.60ms`, queue `1.0/64`, `0.0%` shed.
-- **`saturating_burst`:** `419.09 ± 13.83 calls/s` (`362.09x` headroom), `p50=2.29ms`, `p99=4.65ms`, queue `4.0/8`, `20.75%` Stage 2 shed.
-- **`max_throughput`:** `363.46 ± 10.84 calls/s` (`314.03x` headroom), `p50=2.71ms`, `p95=4.06ms`, `p99=4.87ms`, `max=6.38ms`, queue `8.0/256`.
-- **Held-out (1,200 calls):** Auditor `P=1.000, R=0.962, F1=0.981` vs naive raw-regex baseline `P=0.586, R=0.309, F1=0.404`.
+## 6. Empirical Benchmarks (Linux CI Run)
+Measured in GitHub Actions (`Linux-7.0.0-1020-azure-x86_64`, Python `3.12.16`, 4 cores, 8 workers, `seed=2026`, `35.5s` total; baseline `100k/day = 1.1574 calls/s`):
+- **`steady_load_100k_day` (simulated arrivals at 1.16/s):** `1.39 ± 0.00 calls/s` (`1.20x` headroom), `p50=2.41ms`, `p99=2.88ms`, queue `1.0/64`, `0.0%` shed.
+- **`10x_peak` (simulated arrivals at 11.57/s):** `11.89 ± 0.00 calls/s` (`10.27x` headroom), `p50=2.20ms`, `p99=2.84ms`, queue `1.0/64`, `0.0%` shed.
+- **`saturating_burst` (unpaced burst):** `604.18 ± 1.63 calls/s` (`522.01x` headroom), `p50=1.66ms`, `p99=2.57ms`, queue `4.0/8`, `20.5%` Stage 2 shed.
+- **`max_throughput` (unpaced burst):** `543.98 ± 2.72 calls/s` (`470.00x` headroom), `p50=1.78ms`, `p95=2.53ms`, `p99=2.60ms`, `max=2.90ms`, queue `8.0/256`.
+- **Held-out (`1,200` calls):** Auditor `P=1.000, R=1.000, F1=1.000` (`PROMISE_GUARANTEED_RETURN` `1.000/1.000/1.000`; `PII_AADHAAR` `0.979/1.000/0.989`) vs naive raw-regex baseline `P=0.565, R=0.344, F1=0.428`.
 
 ## 7. Trade-Off Analysis & Scalability Limits
-Using stdlib hashed n-grams avoids heavy ML runtimes and keeps median latency under 3ms, while shedding Stage 2 protects Stage 1 SLA under spikes. At **1M calls/day** (`11.57 calls/s` average, `~116/s` at 10x peak), a single Python process remains under capacity on short calls (~363/s measured), but bottlenecks on: (1) GIL-bound CPU bursts from very long (1MB+) transcripts and (2) single-file `os.fsync` contention on `audit_log.jsonl`. Remediation: shard transcripts across multi-process workers (`ProcessPoolExecutor` or stateless pods behind Kafka) and batch-commit audit records to partitioned object/WAL storage.
+Stdlib hashed n-grams avoid GPU/ML runtime weight and hold Linux `p50` under `2ms`. Two limits emerge at **1M calls/day** (`11.57/s` average, `~116/s` peak): (1) **timeout limit:** Python threads cannot be forcibly killed and inline sync Stage 1/2 work only yields at `await` boundaries, so `asyncio.wait_for` cannot interrupt a stuck CPU-bound transcript mid-call; (2) **single-writer audit log bottleneck:** one `threading.Lock`, global hash chain, and `os.fsync` serialize all writes to one JSONL file. **Remediation:** place a Kafka-style durable queue before horizontally sharded workers running a `ProcessPoolExecutor` (enabling true worker killing and multi-core scaling) writing to a partitioned audit log.
 
 ## 8. AI Assistance Audit Log
-- **Tools Used:** Antigravity AI coding assistant (scaffolding, module implementation, test authoring, and bug diagnosis).
-- **Bugs Caught & Fixed (from `AI_LOG.md`):**
-  1. Split-turn Aadhaar/PAN with connector prose missed by space-joining → added non-currency cross-turn fragment stitching (`rules.py`).
-  2. Spaced-letter collapsing absorbed `"a"`/`"I"` (`"a moron"` → `"amoron"`) → preserved article/pronoun boundaries (`normalize.py`).
-  3. Leetspeak mangled split PAN suffix `"1234F"` and stripped leading `@`/`$` (`"@$sh0le"`) → required `alpha_count >= 2`, added `_LEET_TOKEN_RE`, and exempted `\d{3,}` codes (`normalize.py`).
-  4. 1MB neutral support text took 11.6s and false-flagged (`score=0.820`) → deduplicated n-gram strings before `crc32`, expanded to `16384` buckets, and diversified clean `TRAIN` support phrasing (`semantic.py`, `generator.py`).
-  5. `PII_AADHAAR` matched 12-digit prefixes of hyphenated credit cards → tightened boundary lookahead/lookbehind (`default.yaml`).
+- **Tools Used:** Antigravity, Claude, and Gemini.
+- **Instructive Bugs Diagnosed & Fixed (`AI_LOG.md`):**
+  1. **Leetspeak edge cases (`guar@n733`, `l0$3`, `1234F`, `@$sh0le`):** Outer punctuation stripped `@`/`$`, `\d{3,}` exempted `733`, and `alpha_count >= 2` skipped `l0$3` → fixed via `_LEET_TOKEN_RE`, `\d{4,}`, and `alpha_count >= 1` with leet symbols (`normalize.py`).
+  2. **1MB neutral text false-flag & latency (`11.6s`, `score=0.820`):** Hashing ran 3.2M times before dedup and `TRAIN` lacked `"customer support"` clean templates → deduplicated n-grams before `crc32`, scaled to `16384` buckets (`l2=1e-3`), and diversified `TRAIN` clean prose (`semantic.py`, `generator.py`).
+  3. **`PII_AADHAAR` matching credit-card prefixes (`fp=3`):** `(?!\d)` matched 12-digit prefixes of hyphenated 16-digit cards → tightened lookahead/lookbehind to `(?<![\d\-])...(?![ \-,]?\d)` (`default.yaml`).
