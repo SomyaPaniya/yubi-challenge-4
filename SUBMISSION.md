@@ -3,7 +3,9 @@
 - **Candidate Name:** Somya Paniya
 - **Institution & Roll ID:** VIT Bhopal | 23BAI10140
 - **GitHub Link:** https://github.com/SomyaPaniya/yubi-challenge-4
-- **Target Commit Hash:** [FINAL_SHA]
+- **Target Commit Hash:** 4343ff2d3ce8faeaad8a90e6d18b4c3763455731
+
+Code is identical to this commit; the final commit only records this hash.
 
 ## 1. Problem Definition
 Financial support calls must be audited for agent PII leaks (credit cards, Aadhaar, PAN, OTP/CVV), guaranteed-return/risk-free claims, abuse, and disclosures (recording notice and identity verification before account details). Naive regexes miss adversarial obfuscations (homoglyphs, leetspeak, zero-width, spaced letters, spoken digits, split turns) and false-flag disclaimers or customer PII.
