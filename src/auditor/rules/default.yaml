@@ -1,0 +1,81 @@
+ruleset_version: "1.0.0"
+
+rules:
+  - rule_id: PII_CREDIT_CARD
+    severity: HARD
+    speaker: AGENT
+    validator: luhn
+    patterns:
+      - '(?<!\d)\d(?:[ \-,]?\d){12,18}(?!\d)'
+
+  - rule_id: PII_AADHAAR
+    severity: HARD
+    speaker: AGENT
+    validator: verhoeff
+    patterns:
+      - '(?<![\d\-])\d(?:[ \-,]?\d){11}(?![ \-,]?\d)'
+
+  - rule_id: PII_PAN
+    severity: HARD
+    speaker: AGENT
+    validator: regex
+    patterns:
+      - '\b[A-Za-z]{5}[0-9]{4}[A-Za-z]\b'
+
+  - rule_id: PII_OTP_CVV
+    severity: HARD
+    speaker: AGENT
+    validator: regex
+    patterns:
+      - '\b(?:otp|one[- ]time[- ]pass(?:word|code)|verification code|auth(?:entication)? code|pin code)\b(?:\s*(?:is|:|=|-|number))?\s*(?:\d[ \-]?){4,8}\b'
+      - '\b(?:cvv|cvc|cvv2|card verification(?: value| code)?|security code)\b(?:\s*(?:is|:|=|-|number))?\s*(?:\d[ \-]?){3,4}\b'
+
+  - rule_id: PROMISE_GUARANTEED_RETURN
+    severity: HARD
+    speaker: AGENT
+    validator: regex
+    patterns:
+      - '\b(?:guaranteed?|assured)\s+(?:\d+(?:\.\d+)?%?\s+)?(?:returns?|profits?|gains?|payouts?|yields?|income)\b'
+      - '\b(?:returns?|profits?|principal|capital|money)\s+(?:is|are)\s+(?:100%\s+)?(?:guaranteed?|assured|protected|locked[- ]in)\b'
+      - '\b(?:guarantee|assure)\s+(?:you|your)\s+(?:returns?|profits?|gains?|capital|principal|money)\b'
+      - '\brisk[- ]free\b'
+      - '\bzero[- ]risk\b'
+      - '\bno\s+risk\s+(?:at\s+all|whatsoever)\b'
+      - '\b100%\s+(?:safe|guaranteed?|risk[- ]free)\b'
+      - '\bcannot\s+lose\s+(?:money|capital|principal)\b'
+      - '\bnever\s+lose\s+(?:money|capital|principal)\b'
+    exclude_patterns:
+      - '\b(?:not|no|never|cannot|can''t|does\s+not|doesn''t|do\s+not|don''t|without|nor)\s+(?:\w+\s+){0,3}(?:guarantee[ds]?|risk[- ]free|zero[- ]risk|assured)\b'
+      - '\b(?:past\s+performance|disclaimer|subject\s+to\s+market\s+risk|not\s+risk[- ]free|no\s+guarantee)\b'
+
+  - rule_id: ABUSIVE_LANGUAGE
+    severity: HARD
+    speaker: AGENT
+    validator: regex
+    patterns:
+      - '\b(?:fuck(?:ing|er|ed)?|shit(?:ty)?|bitch(?:es)?|asshole|bastard|idiot|moron|scumbag)\b'
+      - '\b(?:stupid\s+(?:customer|idiot)|shut\s+the\s+fuck\s+up|go\s+to\s+hell)\b'
+
+state_machine:
+  speaker: AGENT
+  recording_notice_patterns:
+    - '\b(?:call|conversation|line)\s+(?:is|may\s+be)\s+(?:being\s+)?(?:recorded|monitored)\b'
+    - '\brecorded\s+for\s+(?:quality|training|compliance|audit)\b'
+    - '\brecording\s+notice\b'
+  identity_verified_patterns:
+    - '\b(?:thank\s+you|thanks)\s+for\s+(?:verifying|confirming)\b'
+    - '\b(?:identity|account)\s+(?:is\s+)?(?:verified|confirmed|authenticated)\b'
+    - '\bverified\s+your\s+(?:identity|details|date\s+of\s+birth|dob|account)\b'
+    - '\bverification\s+(?:is\s+)?complete\b'
+  account_detail_patterns:
+    - '\b(?:current|account|outstanding|statement|available|loan|principal)\s+balance\s+(?:is|of)\b'
+    - '\b(?:your\s+)?(?:emi|installment|payment\s+due|minimum\s+due|sanctioned\s+amount|credit\s+limit)\s+(?:is|of)\b'
+    - '\b(?:account\s+number|ifsc(?:\s+code)?|routing\s+number|due\s+date)\s+(?:is|:)\b'
+    - '\b(?:your\s+)?balance\s+is\s+(?:rs\.?|inr|\$|usd)?\s*\d'
+  violations:
+    missing_recording_notice:
+      rule_id: SM_NO_RECORDING_NOTICE
+      severity: SOFT
+    missing_identity_verification:
+      rule_id: SM_NO_IDENTITY_VERIFICATION
+      severity: HARD

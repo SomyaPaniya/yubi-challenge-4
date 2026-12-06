@@ -1,0 +1,339 @@
+{
+  "environment": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "python": "3.14.5",
+    "cpu_processor": "AMD64 Family 23 Model 24 Stepping 1, AuthenticAMD",
+    "cpu_count": 8,
+    "worker_count": 8,
+    "seed": 2026,
+    "ruleset_version": "1.0.0"
+  },
+  "target_100k_day_cps": 1.1574,
+  "total_runtime_s": 43.52,
+  "scenarios": {
+    "steady_load_100k_day": {
+      "repeats": 3,
+      "calls_per_run": 6,
+      "queue_capacity": 64,
+      "throughput_cps": {
+        "mean": 1.3859,
+        "stddev": 0.0018
+      },
+      "headroom_vs_100k_day_x": {
+        "mean": 1.1974,
+        "stddev": 0.0016
+      },
+      "elapsed_s": {
+        "mean": 4.3294,
+        "stddev": 0.0056
+      },
+      "latency_ms": {
+        "p50": {
+          "mean": 5.5336,
+          "stddev": 0.8793
+        },
+        "p95": {
+          "mean": 8.6031,
+          "stddev": 1.5353
+        },
+        "p99": {
+          "mean": 8.6031,
+          "stddev": 1.5353
+        },
+        "max": {
+          "mean": 8.6031,
+          "stddev": 1.5353
+        }
+      },
+      "max_queue_depth": {
+        "mean": 1.0,
+        "stddev": 0.0
+      },
+      "stage2_shed_rate": {
+        "mean": 0.0,
+        "stddev": 0.0
+      }
+    },
+    "10x_peak": {
+      "repeats": 3,
+      "calls_per_run": 36,
+      "queue_capacity": 64,
+      "throughput_cps": {
+        "mean": 11.8484,
+        "stddev": 0.009
+      },
+      "headroom_vs_100k_day_x": {
+        "mean": 10.237,
+        "stddev": 0.0078
+      },
+      "elapsed_s": {
+        "mean": 3.0384,
+        "stddev": 0.0023
+      },
+      "latency_ms": {
+        "p50": {
+          "mean": 4.4942,
+          "stddev": 1.4094
+        },
+        "p95": {
+          "mean": 6.4062,
+          "stddev": 1.6614
+        },
+        "p99": {
+          "mean": 7.599,
+          "stddev": 2.5325
+        },
+        "max": {
+          "mean": 7.599,
+          "stddev": 2.5325
+        }
+      },
+      "max_queue_depth": {
+        "mean": 1.0,
+        "stddev": 0.0
+      },
+      "stage2_shed_rate": {
+        "mean": 0.0,
+        "stddev": 0.0
+      }
+    },
+    "saturating_burst": {
+      "repeats": 3,
+      "calls_per_run": 400,
+      "queue_capacity": 8,
+      "throughput_cps": {
+        "mean": 419.0856,
+        "stddev": 13.8335
+      },
+      "headroom_vs_100k_day_x": {
+        "mean": 362.09,
+        "stddev": 11.9521
+      },
+      "elapsed_s": {
+        "mean": 0.9551,
+        "stddev": 0.0309
+      },
+      "latency_ms": {
+        "p50": {
+          "mean": 2.2887,
+          "stddev": 0.0572
+        },
+        "p95": {
+          "mean": 3.6014,
+          "stddev": 0.2092
+        },
+        "p99": {
+          "mean": 4.6484,
+          "stddev": 0.6866
+        },
+        "max": {
+          "mean": 7.959,
+          "stddev": 4.316
+        }
+      },
+      "max_queue_depth": {
+        "mean": 4.0,
+        "stddev": 0.0
+      },
+      "stage2_shed_rate": {
+        "mean": 0.2075,
+        "stddev": 0.0
+      }
+    },
+    "max_throughput": {
+      "repeats": 3,
+      "calls_per_run": 1500,
+      "queue_capacity": 256,
+      "throughput_cps": {
+        "mean": 363.455,
+        "stddev": 10.8447
+      },
+      "headroom_vs_100k_day_x": {
+        "mean": 314.0252,
+        "stddev": 9.3698
+      },
+      "elapsed_s": {
+        "mean": 4.1295,
+        "stddev": 0.1252
+      },
+      "latency_ms": {
+        "p50": {
+          "mean": 2.7122,
+          "stddev": 0.1048
+        },
+        "p95": {
+          "mean": 4.0594,
+          "stddev": 0.163
+        },
+        "p99": {
+          "mean": 4.8721,
+          "stddev": 0.207
+        },
+        "max": {
+          "mean": 6.3831,
+          "stddev": 0.3848
+        }
+      },
+      "max_queue_depth": {
+        "mean": 8.0,
+        "stddev": 0.0
+      },
+      "stage2_shed_rate": {
+        "mean": 0.0,
+        "stddev": 0.0
+      }
+    }
+  },
+  "per_rule_comparison": {
+    "auditor": {
+      "ABUSIVE_LANGUAGE": {
+        "tp": 89,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "PII_AADHAAR": {
+        "tp": 92,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.9787,
+        "recall": 1.0,
+        "f1": 0.9892
+      },
+      "PII_CREDIT_CARD": {
+        "tp": 87,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "PII_OTP_CVV": {
+        "tp": 100,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "PII_PAN": {
+        "tp": 109,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "PROMISE_GUARANTEED_RETURN": {
+        "tp": 66,
+        "fp": 0,
+        "fn": 30,
+        "precision": 1.0,
+        "recall": 0.6875,
+        "f1": 0.8148
+      },
+      "SM_NO_IDENTITY_VERIFICATION": {
+        "tp": 102,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "SM_NO_RECORDING_NOTICE": {
+        "tp": 109,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "naive_baseline": {
+      "ABUSIVE_LANGUAGE": {
+        "tp": 31,
+        "fp": 0,
+        "fn": 58,
+        "precision": 1.0,
+        "recall": 0.3483,
+        "f1": 0.5167
+      },
+      "PII_AADHAAR": {
+        "tp": 46,
+        "fp": 26,
+        "fn": 46,
+        "precision": 0.6389,
+        "recall": 0.5,
+        "f1": 0.561
+      },
+      "PII_CREDIT_CARD": {
+        "tp": 47,
+        "fp": 106,
+        "fn": 40,
+        "precision": 0.3072,
+        "recall": 0.5402,
+        "f1": 0.3917
+      },
+      "PII_OTP_CVV": {
+        "tp": 47,
+        "fp": 0,
+        "fn": 53,
+        "precision": 1.0,
+        "recall": 0.47,
+        "f1": 0.6395
+      },
+      "PII_PAN": {
+        "tp": 43,
+        "fp": 0,
+        "fn": 66,
+        "precision": 1.0,
+        "recall": 0.3945,
+        "f1": 0.5658
+      },
+      "PROMISE_GUARANTEED_RETURN": {
+        "tp": 28,
+        "fp": 65,
+        "fn": 68,
+        "precision": 0.3011,
+        "recall": 0.2917,
+        "f1": 0.2963
+      },
+      "SM_NO_IDENTITY_VERIFICATION": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 102,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "SM_NO_RECORDING_NOTICE": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 109,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      }
+    }
+  },
+  "held_out_overall": {
+    "auditor": {
+      "tp": 754,
+      "fp": 0,
+      "fn": 30,
+      "precision": 1.0,
+      "recall": 0.9617,
+      "f1": 0.9805
+    },
+    "naive_baseline": {
+      "tp": 242,
+      "fp": 171,
+      "fn": 542,
+      "precision": 0.586,
+      "recall": 0.3087,
+      "f1": 0.4043
+    }
+  }
+}
