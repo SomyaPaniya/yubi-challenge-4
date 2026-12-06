@@ -48,7 +48,7 @@ docker build -t yubi4 . && docker run --rm yubi4
 
 ## Commands
 
-- **Run full test suite locally (34 tests):**
+- **Run full test suite locally (35 tests):**
   ```bash
   make test
   ```
@@ -76,6 +76,7 @@ docker build -t yubi4 . && docker run --rm yubi4
 - **`saturating_burst` (wall-clock unpaced, 1,000 calls, queue cap 8):** `916.92 ± 3.75 calls/busy s` (`792.22x` headroom), `p50=1.10ms`, `p99=1.64ms`, `16.5%` Stage 2 shed, `100%` Stage 1 recall preserved.
 - **`max_throughput` (wall-clock unpaced, 1,500 calls, queue cap 256):** `835.19 ± 1.39 calls/busy s` (`721.61x` headroom vs `100k/day`), `p50=1.17ms`, `p95=1.63ms`, `p99=1.66ms`, `max=1.72ms`.
 - **Held-out quality (`1,200` calls):** Auditor `P=1.000 / R=1.000 / F1=1.000` (`PROMISE_GUARANTEED_RETURN` Stage 1 `1.000/1.000/1.000`, `PII_AADHAAR` `0.979/1.000/0.989`) vs naive raw-regex baseline `P=0.565 / R=0.344 / F1=0.428`.
+- **Blind generalization (Stage 1 only, 600 calls):** Overall HARD recall `0.8841` (`305/345`), benign near-miss precision `1.0000` (`fp=0`); `PII_CREDIT_CARD` `1.0000`, `PII_AADHAAR` `1.0000`, `PII_PAN` `1.0000`, `PII_OTP_CVV` `1.0000`, `SM_NO_IDENTITY_VERIFICATION` `1.0000`, `PROMISE_GUARANTEED_RETURN` `0.9024`, `ABUSIVE_LANGUAGE` `0.2000`. PII rules generalize at 100%, while abuse wordlist and promise phrasing coverage are known pattern-based weak points covered partly by Stage 2/human review (and at scale by a larger curated lexicon + classifier trained on real transcripts). All synthetic splits measure synthetic-distribution behavior, not real-world recall.
 
 ## Key Trade-Offs
 
@@ -113,6 +114,7 @@ docker build -t yubi4 . && docker run --rm yubi4
 └── tests/
     ├── test_adversarial.py
     ├── test_bench_smoke.py
+    ├── test_blind.py
     ├── test_edge.py
     ├── test_invariants.py
     ├── test_normalize.py
