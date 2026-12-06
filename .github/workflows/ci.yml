@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  docker-ci:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t yubi4 .
+
+      - name: Run demo container (must exit 0 in under 180s)
+        timeout-minutes: 3
+        run: |
+          start_ts=$(date +%s)
+          time docker run --rm yubi4
+          elapsed=$(( $(date +%s) - start_ts ))
+          echo "Demo container finished in ${elapsed}s"
+          if [ "$elapsed" -ge 180 ]; then
+            echo "Demo container exceeded 180s limit (${elapsed}s)"
+            exit 1
+          fi
+
+      - name: Run pytest suite inside container
+        run: docker run --rm yubi4 python -m pytest
+
+      - name: Run benchmark inside container
+        run: |
+          mkdir -p "$PWD/out"
+          docker run --rm -v "$PWD/out:/app/out" -w /app/out yubi4 python -m auditor.bench
+
+      - name: Upload benchmark results
+        uses: actions/upload-artifact@v4
+        with:
+          name: bench-results
+          path: |
+            out/bench_results.md
+            out/bench_results.json
+          if-no-files-found: error
