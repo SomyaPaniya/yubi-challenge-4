@@ -9,40 +9,40 @@
     "ruleset_version": "1.0.0"
   },
   "target_100k_day_cps": 1.1574,
-  "total_runtime_s": 43.52,
+  "total_runtime_s": 60.823,
   "scenarios": {
     "steady_load_100k_day": {
       "repeats": 3,
       "calls_per_run": 6,
       "queue_capacity": 64,
       "throughput_cps": {
-        "mean": 1.3859,
-        "stddev": 0.0018
+        "mean": 1.3832,
+        "stddev": 0.0019
       },
       "headroom_vs_100k_day_x": {
-        "mean": 1.1974,
-        "stddev": 0.0016
+        "mean": 1.1951,
+        "stddev": 0.0017
       },
       "elapsed_s": {
-        "mean": 4.3294,
-        "stddev": 0.0056
+        "mean": 4.3379,
+        "stddev": 0.006
       },
       "latency_ms": {
         "p50": {
-          "mean": 5.5336,
-          "stddev": 0.8793
+          "mean": 7.702,
+          "stddev": 0.3017
         },
         "p95": {
-          "mean": 8.6031,
-          "stddev": 1.5353
+          "mean": 11.2005,
+          "stddev": 2.2368
         },
         "p99": {
-          "mean": 8.6031,
-          "stddev": 1.5353
+          "mean": 11.2005,
+          "stddev": 2.2368
         },
         "max": {
-          "mean": 8.6031,
-          "stddev": 1.5353
+          "mean": 11.2005,
+          "stddev": 2.2368
         }
       },
       "max_queue_depth": {
@@ -59,33 +59,33 @@
       "calls_per_run": 36,
       "queue_capacity": 64,
       "throughput_cps": {
-        "mean": 11.8484,
-        "stddev": 0.009
+        "mean": 11.848,
+        "stddev": 0.0244
       },
       "headroom_vs_100k_day_x": {
-        "mean": 10.237,
-        "stddev": 0.0078
+        "mean": 10.2366,
+        "stddev": 0.0211
       },
       "elapsed_s": {
-        "mean": 3.0384,
-        "stddev": 0.0023
+        "mean": 3.0385,
+        "stddev": 0.0063
       },
       "latency_ms": {
         "p50": {
-          "mean": 4.4942,
-          "stddev": 1.4094
+          "mean": 7.0276,
+          "stddev": 0.4338
         },
         "p95": {
-          "mean": 6.4062,
-          "stddev": 1.6614
+          "mean": 10.0438,
+          "stddev": 0.6024
         },
         "p99": {
-          "mean": 7.599,
-          "stddev": 2.5325
+          "mean": 10.7982,
+          "stddev": 1.0999
         },
         "max": {
-          "mean": 7.599,
-          "stddev": 2.5325
+          "mean": 10.7982,
+          "stddev": 1.0999
         }
       },
       "max_queue_depth": {
@@ -102,33 +102,33 @@
       "calls_per_run": 400,
       "queue_capacity": 8,
       "throughput_cps": {
-        "mean": 419.0856,
-        "stddev": 13.8335
+        "mean": 200.1048,
+        "stddev": 22.4113
       },
       "headroom_vs_100k_day_x": {
-        "mean": 362.09,
-        "stddev": 11.9521
+        "mean": 172.8905,
+        "stddev": 19.3634
       },
       "elapsed_s": {
-        "mean": 0.9551,
-        "stddev": 0.0309
+        "mean": 2.0167,
+        "stddev": 0.2377
       },
       "latency_ms": {
         "p50": {
-          "mean": 2.2887,
-          "stddev": 0.0572
+          "mean": 4.9049,
+          "stddev": 0.6595
         },
         "p95": {
-          "mean": 3.6014,
-          "stddev": 0.2092
+          "mean": 7.6994,
+          "stddev": 0.6544
         },
         "p99": {
-          "mean": 4.6484,
-          "stddev": 0.6866
+          "mean": 9.3686,
+          "stddev": 0.2667
         },
         "max": {
-          "mean": 7.959,
-          "stddev": 4.316
+          "mean": 12.5063,
+          "stddev": 2.5055
         }
       },
       "max_queue_depth": {
@@ -136,7 +136,7 @@
         "stddev": 0.0
       },
       "stage2_shed_rate": {
-        "mean": 0.2075,
+        "mean": 0.205,
         "stddev": 0.0
       }
     },
@@ -145,33 +145,33 @@
       "calls_per_run": 1500,
       "queue_capacity": 256,
       "throughput_cps": {
-        "mean": 363.455,
-        "stddev": 10.8447
+        "mean": 194.8859,
+        "stddev": 24.294
       },
       "headroom_vs_100k_day_x": {
-        "mean": 314.0252,
-        "stddev": 9.3698
+        "mean": 168.3814,
+        "stddev": 20.99
       },
       "elapsed_s": {
-        "mean": 4.1295,
-        "stddev": 0.1252
+        "mean": 7.7727,
+        "stddev": 0.9137
       },
       "latency_ms": {
         "p50": {
-          "mean": 2.7122,
-          "stddev": 0.1048
+          "mean": 4.9666,
+          "stddev": 0.5348
         },
         "p95": {
-          "mean": 4.0594,
-          "stddev": 0.163
+          "mean": 8.6448,
+          "stddev": 1.7324
         },
         "p99": {
-          "mean": 4.8721,
-          "stddev": 0.207
+          "mean": 10.8337,
+          "stddev": 2.447
         },
         "max": {
-          "mean": 6.3831,
-          "stddev": 0.3848
+          "mean": 17.0823,
+          "stddev": 4.8863
         }
       },
       "max_queue_depth": {
@@ -227,12 +227,12 @@
         "f1": 1.0
       },
       "PROMISE_GUARANTEED_RETURN": {
-        "tp": 66,
+        "tp": 96,
         "fp": 0,
-        "fn": 30,
+        "fn": 0,
         "precision": 1.0,
-        "recall": 0.6875,
-        "f1": 0.8148
+        "recall": 1.0,
+        "f1": 1.0
       },
       "SM_NO_IDENTITY_VERIFICATION": {
         "tp": 102,
@@ -293,12 +293,12 @@
         "f1": 0.5658
       },
       "PROMISE_GUARANTEED_RETURN": {
-        "tp": 28,
-        "fp": 65,
-        "fn": 68,
-        "precision": 0.3011,
-        "recall": 0.2917,
-        "f1": 0.2963
+        "tp": 56,
+        "fp": 102,
+        "fn": 40,
+        "precision": 0.3544,
+        "recall": 0.5833,
+        "f1": 0.4409
       },
       "SM_NO_IDENTITY_VERIFICATION": {
         "tp": 0,
@@ -320,20 +320,20 @@
   },
   "held_out_overall": {
     "auditor": {
-      "tp": 754,
+      "tp": 784,
       "fp": 0,
-      "fn": 30,
+      "fn": 0,
       "precision": 1.0,
-      "recall": 0.9617,
-      "f1": 0.9805
+      "recall": 1.0,
+      "f1": 1.0
     },
     "naive_baseline": {
-      "tp": 242,
-      "fp": 171,
-      "fn": 542,
-      "precision": 0.586,
-      "recall": 0.3087,
-      "f1": 0.4043
+      "tp": 270,
+      "fp": 208,
+      "fn": 514,
+      "precision": 0.5649,
+      "recall": 0.3444,
+      "f1": 0.4279
     }
   }
 }

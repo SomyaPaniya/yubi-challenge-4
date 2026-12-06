@@ -32,3 +32,8 @@
 - **What:** Benchmark per-rule evaluation reported 3 false positives on `PII_AADHAAR` (`precision=0.9684`) on `PII_CREDIT_CARD` calls.
 - **Why:** The Aadhaar regex `(?<!\d)\d(?:[ \-,]?\d){11}(?!\d)` checked only `(?!\d)` at the end, allowing a 12-digit match on `XXXX-XXXX-XXXX` before `-XXXX` inside a 16-digit hyphenated credit card when those 12 digits happened to satisfy Verhoeff.
 - **Fix:** Updated `PII_AADHAAR` pattern in `src/auditor/rules/default.yaml` to `(?<![\d\-])\d(?:[ \-,]?\d){11}(?![ \-,]?\d)` so 12-digit matches cannot be embedded inside longer digit sequences separated by spaces, hyphens, or commas.
+
+## Bug 8: Leetspeak folding skipped 'guar@n733' (3 leet digits) and 'l0$3' (1 alpha + '$')
+- **What:** Benchmark evaluation reported 2 false negatives (`recall=0.9792`) on `PROMISE_GUARANTEED_RETURN` for leetspeak calls `held_out-00056` and `held_out-00793` (`guar@n733` and `l0$3`).
+- **Why:** (1) `_MULTI_DIGIT_CODE_RE = r"\d{3,}"` exempted `guar@n733` because `tee` mapped to `733` (3 consecutive digits); (2) `_fold_leet_token` required `alpha_count >= 2`, skipping `l0$3` (`1` alphabetic char `l` + leet symbol `$`).
+- **Fix:** Changed `_MULTI_DIGIT_CODE_RE` to `\d{4,}` (still protecting `1234F` and `ABEO1234X`) and allowed folding when `alpha_count >= 1` and the token contains a leet symbol (`@`, `$`, `!`) in `src/auditor/normalize.py`.

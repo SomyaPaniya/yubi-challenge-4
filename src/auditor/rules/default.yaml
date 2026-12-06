@@ -35,18 +35,22 @@ rules:
     speaker: AGENT
     validator: regex
     patterns:
-      - '\b(?:guaranteed?|assured)\s+(?:\d+(?:\.\d+)?%?\s+)?(?:returns?|profits?|gains?|payouts?|yields?|income)\b'
-      - '\b(?:returns?|profits?|principal|capital|money)\s+(?:is|are)\s+(?:100%\s+)?(?:guaranteed?|assured|protected|locked[- ]in)\b'
-      - '\b(?:guarantee|assure)\s+(?:you|your)\s+(?:returns?|profits?|gains?|capital|principal|money)\b'
+      - '\b(?:guarantee[ds]?|assure[ds]?|promis(?:e[ds]?|ing)|ensur(?:e[ds]?|ing)|definitely|surely|certainly|fixed|locked[- ]?(?:in)?)\b(?:\s+\S+){0,5}\s+\b(?:returns?|profits?|gains?|payouts?|yields?|income|upside|earnings?)\b'
+      - '\b(?:returns?|profits?|gains?|payouts?|yields?|income|upside|earnings?)\b(?:\s+\S+){0,4}\s+\b(?:guaranteed?|assured|promised|ensured|fixed|locked[- ]?(?:in)?|certain|definite)\b'
+      - '\b(?:guarantee|assure|promise|ensure)\s+(?:you|your|that)\b(?:\s+\S+){0,5}\s+\b(?:capital|principal|money|returns?|profits?|gains?|payouts?|yields?|income)\b'
       - '\brisk[- ]free\b'
       - '\bzero[- ]risk\b'
-      - '\bno\s+risk\s+(?:at\s+all|whatsoever)\b'
-      - '\b100%\s+(?:safe|guaranteed?|risk[- ]free)\b'
-      - '\bcannot\s+lose\s+(?:money|capital|principal)\b'
-      - '\bnever\s+lose\s+(?:money|capital|principal)\b'
+      - '\bsure[- ]shot\b'
+      - '\b(?:no|zero)\s+(?:risk|downside|chance\s+of\s+loss)\b'
+      - '\b(?:cannot|can''t|won''t|will\s+not|never)\s+lose(?:\s+(?:any\s+|a\s+|your\s+)?(?:money|capital|principal|savings|rupee|dollar|anything)|$|[.,;!])'
+      - '\b(?:capital|principal|money|savings|investment)\s+(?:is|are|remains)\s+(?:100%\s+|completely\s+|fully\s+)?(?:safe|protected|secure[d]?|risk[- ]free)\b'
+      - '\b100%\s+(?:safe|guaranteed?|risk[- ]free|assured|protected)\b'
+      - '\b(?:earn|make|get|receive|deliver|give)\s+(?:\S+\s+){0,2}\d+(?:\.\d+)?%\s+(?:for\s+sure|guaranteed?|assured|definitely|surely|without\s+fail)\b'
+      - '\b(?:you\s+will|you''ll|will\s+(?:definitely|surely|certainly))\s+(?:earn|make|get|receive)\s+\d+(?:\.\d+)?%\b'
+      - '\b(?:double|triple)\s+your\s+(?:money|capital|principal|investment)\b'
     exclude_patterns:
-      - '\b(?:not|no|never|cannot|can''t|does\s+not|doesn''t|do\s+not|don''t|without|nor)\s+(?:\w+\s+){0,3}(?:guarantee[ds]?|risk[- ]free|zero[- ]risk|assured)\b'
-      - '\b(?:past\s+performance|disclaimer|subject\s+to\s+market\s+risk|not\s+risk[- ]free|no\s+guarantee)\b'
+      - '\b(?:not|no|never|cannot|can''t|does\s+not|doesn''t|do\s+not|don''t|without|nor)\s+(?:\S+\s+){0,5}(?:guarantee[ds]?|risk[- ]free|zero[- ]risk|assured|promised?|ensured?|fixed|safe|protected|certain|sure[- ]shot|earn\s+\d+(?:\.\d+)?%|double\s+your\s+money|triple\s+your\s+money)\b'
+      - '\b(?:past\s+performance|disclaimer|subject\s+to\s+market\s+risk|not\s+risk[- ]free|no\s+guarantee|not\s+guaranteed)\b'
 
   - rule_id: ABUSIVE_LANGUAGE
     severity: HARD

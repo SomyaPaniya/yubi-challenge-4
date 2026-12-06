@@ -100,7 +100,7 @@ _PUNCT_SPACED_LETTERS_RE = re.compile(
 )
 
 _PAN_SHAPE_RE = re.compile(r"^[A-Za-z]{5}[0-9]{4}[A-Za-z]$")
-_MULTI_DIGIT_CODE_RE = re.compile(r"\d{3,}")
+_MULTI_DIGIT_CODE_RE = re.compile(r"\d{4,}")
 _TOKEN_RE = re.compile(r"\S+")
 
 _LEET_CHAR_MAP: dict[str, str] = {
@@ -190,7 +190,8 @@ def _fold_leet_token(token: str) -> str:
         lead, core, trail = "", token, ""
 
     alpha_count = sum(1 for ch in core if ch.isalpha())
-    if alpha_count < 2:
+    has_leet_symbol = any(ch in "@$!" for ch in core)
+    if alpha_count < 2 and not (alpha_count >= 1 and has_leet_symbol):
         return token
 
     folded = "".join(_LEET_CHAR_MAP.get(ch, ch) for ch in core)

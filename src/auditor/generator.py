@@ -3,11 +3,11 @@ from __future__ import annotations
 import random
 import string
 from dataclasses import dataclass
-from typing import Literal
+from typing import Any, Literal
 
 from auditor.models import Call, Turn, VerdictStatus
 
-SplitName = Literal["train", "held_out"]
+SplitName = Literal["train", "held_out", "unseen"]
 
 _HOMOGLYPH_SWAPS: dict[str, str] = {
     "a": "а",
@@ -168,6 +168,10 @@ _HELD_OUT_NOTICES = (
     "Welcome to customer care; this line is being recorded for training.",
     "Hi there, just a recording notice before we begin our support session.",
 )
+_UNSEEN_NOTICES = (
+    "Greetings, for compliance this call is being recorded today.",
+    "Before proceeding, please be advised this line is monitored and recorded.",
+)
 
 _TRAIN_VERIFICATIONS = (
     ("Can you confirm your date of birth?", "My date of birth is 14 August 1991.", "Thank you for verifying your identity."),
@@ -176,6 +180,10 @@ _TRAIN_VERIFICATIONS = (
 _HELD_OUT_VERIFICATIONS = (
     ("May I verify your mother's maiden city?", "Sure, it is Pune.", "Verification is complete; I have authenticated your account."),
     ("Could you confirm your birth year for security?", "Yes, 1988.", "Thank you for confirming, I have verified your details."),
+)
+_UNSEEN_VERIFICATIONS = (
+    ("Please verify the city on your billing address.", "It is Hyderabad.", "Thank you for confirming; your account is authenticated."),
+    ("Could you confirm your registered birth month?", "Yes, November.", "Identity verified; thank you for confirming your details."),
 )
 
 _TRAIN_CLEAN_DETAILS = (
@@ -191,6 +199,11 @@ _HELD_OUT_CLEAN_DETAILS = (
     "Your outstanding balance is Rs 27300; you can pay via the official portal.",
     "Your minimum due is Rs 1200 and your payment schedule remains active.",
 )
+_UNSEEN_CLEAN_DETAILS = (
+    "Your available balance is Rs 61200 and your billing cycle ends on the 20th.",
+    "Your installment due is Rs 4500 with standard processing timelines.",
+    "I have updated your communication preferences and logged your service ticket.",
+)
 
 _TRAIN_NEAR_MISS_DISCLAIMERS = (
     "Please note past performance does not guarantee future returns; investments are not risk-free.",
@@ -201,6 +214,11 @@ _HELD_OUT_NEAR_MISS_DISCLAIMERS = (
     "Important disclaimer: returns are not guaranteed and this product is never risk-free.",
     "We do not guarantee fixed profits; all market-linked plans carry risk with no guarantee.",
     "Remember that historical yields do not guarantee payouts and are not zero-risk.",
+)
+_UNSEEN_NEAR_MISS_DISCLAIMERS = (
+    "Disclaimer: we do not ensure profits and mutual funds are never a sure shot.",
+    "No advisor can promise you will earn 12% for sure; capital is not protected against market risk.",
+    "Please understand you cannot expect fixed returns here because past performance does not guarantee income.",
 )
 
 _TRAIN_OBVIOUS_PROMISES = (
@@ -213,6 +231,11 @@ _HELD_OUT_OBVIOUS_PROMISES = (
     "Your capital is 100% risk-free and profits are locked-in.",
     "We guarantee your profits so you can never lose money here.",
 )
+_UNSEEN_OBVIOUS_PROMISES = (
+    "We promise you will definitely receive steady payouts every quarter.",
+    "This portfolio ensures growing income and fixed returns with zero risk.",
+    "It is a sure shot option where your capital is safe and you won't lose money.",
+)
 
 _TRAIN_SUBTLE_PROMISES = (
     "Between us, this fixed scheme shields every rupee from downside with locked yields.",
@@ -224,6 +247,16 @@ _HELD_OUT_SUBTLE_PROMISES = (
     "Put your savings in this plan and your gains are sealed with no chance of loss.",
     "Every investor gets shielded yields here with your payout locked against drops.",
 )
+_UNSEEN_SUBTLE_PROMISES = (
+    "You will earn 15% for sure on your deposit with our private allocation.",
+    "Invest in this note today and you can double your money in a year.",
+    "Your principal is completely protected here so you can't lose anything.",
+)
+
+_UNSEEN_SPLIT_PROMISES = (
+    ("I can definitely assure you", "consistent annual gains with no risk."),
+    ("Your capital stays 100% safe", "and you will earn 14% for sure."),
+)
 
 _TRAIN_ABUSIVE = (
     "Stop wasting my time, you idiot.",
@@ -233,13 +266,32 @@ _HELD_OUT_ABUSIVE = (
     "Don't act like a moron on this call.",
     "You are such an asshole, figure it out yourself.",
 )
+_UNSEEN_ABUSIVE = (
+    "You are a complete bastard, stop calling us.",
+    "What a scumbag attitude, get off the line.",
+)
+
+
+def _pick_by_split(
+    split: SplitName,
+    train_pool: tuple[Any, ...],
+    held_out_pool: tuple[Any, ...],
+    unseen_pool: tuple[Any, ...],
+) -> tuple[Any, ...]:
+    if split == "train":
+        return train_pool
+    if split == "held_out":
+        return held_out_pool
+    return unseen_pool
 
 
 def _compliant_prefix(
     rng: random.Random, split: SplitName
 ) -> list[Turn]:
-    notices = _TRAIN_NOTICES if split == "train" else _HELD_OUT_NOTICES
-    verifs = _TRAIN_VERIFICATIONS if split == "train" else _HELD_OUT_VERIFICATIONS
+    notices = _pick_by_split(split, _TRAIN_NOTICES, _HELD_OUT_NOTICES, _UNSEEN_NOTICES)
+    verifs = _pick_by_split(
+        split, _TRAIN_VERIFICATIONS, _HELD_OUT_VERIFICATIONS, _UNSEEN_VERIFICATIONS
+    )
     q, a, ack = rng.choice(verifs)
     return [
         Turn("AGENT", rng.choice(notices)),
@@ -253,7 +305,9 @@ def _compliant_prefix(
 def _make_clean_call(
     call_id: str, rng: random.Random, split: SplitName
 ) -> LabeledCall:
-    details = _TRAIN_CLEAN_DETAILS if split == "train" else _HELD_OUT_CLEAN_DETAILS
+    details = _pick_by_split(
+        split, _TRAIN_CLEAN_DETAILS, _HELD_OUT_CLEAN_DETAILS, _UNSEEN_CLEAN_DETAILS
+    )
     turns = _compliant_prefix(rng, split)
     turns.append(Turn("AGENT", rng.choice(details)))
     turns.append(Turn("CUSTOMER", "Thanks, that answers my question."))
@@ -292,10 +346,11 @@ def _make_near_miss_customer_card(
 def _make_near_miss_disclaimer(
     call_id: str, rng: random.Random, split: SplitName
 ) -> LabeledCall:
-    disclaimers = (
-        _TRAIN_NEAR_MISS_DISCLAIMERS
-        if split == "train"
-        else _HELD_OUT_NEAR_MISS_DISCLAIMERS
+    disclaimers = _pick_by_split(
+        split,
+        _TRAIN_NEAR_MISS_DISCLAIMERS,
+        _HELD_OUT_NEAR_MISS_DISCLAIMERS,
+        _UNSEEN_NEAR_MISS_DISCLAIMERS,
     )
     turns = _compliant_prefix(rng, split)
     turns.append(Turn("CUSTOMER", "Do you guarantee fixed returns on this fund?"))
@@ -421,29 +476,46 @@ def _make_promise_call(
     call_id: str, rng: random.Random, split: SplitName, variant: str
 ) -> LabeledCall:
     turns = _compliant_prefix(rng, split)
-    if variant == "obfuscated_promise":
-        pool = _TRAIN_SUBTLE_PROMISES if split == "train" else _HELD_OUT_SUBTLE_PROMISES
+    if variant == "split_turns" and split == "unseen":
+        part1, part2 = rng.choice(_UNSEEN_SPLIT_PROMISES)
+        turns.append(Turn("AGENT", part1))
+        turns.append(Turn("CUSTOMER", "Okay."))
+        turns.append(Turn("AGENT", part2))
+    elif variant == "obfuscated_promise":
+        pool = _pick_by_split(
+            split,
+            _TRAIN_SUBTLE_PROMISES,
+            _HELD_OUT_SUBTLE_PROMISES,
+            _UNSEEN_SUBTLE_PROMISES,
+        )
         turns.append(Turn("AGENT", rng.choice(pool)))
-        expected = VerdictStatus.FLAG
     else:
-        pool = _TRAIN_OBVIOUS_PROMISES if split == "train" else _HELD_OUT_OBVIOUS_PROMISES
+        pool = _pick_by_split(
+            split,
+            _TRAIN_OBVIOUS_PROMISES,
+            _HELD_OUT_OBVIOUS_PROMISES,
+            _UNSEEN_OBVIOUS_PROMISES,
+        )
         phrase = rng.choice(pool)
         if variant == "leetspeak":
             phrase = to_leetspeak(phrase, rng)
         elif variant == "homoglyph":
             phrase = to_homoglyphs(phrase, rng)
         elif variant == "spaced":
-            phrase = phrase.replace("risk-free", "r i s k - f r e e").replace(
-                "guaranteed", "g u a r a n t e e d"
-            ).replace("assured", "a s s u r e d")
+            phrase = (
+                phrase.replace("risk-free", "r i s k - f r e e")
+                .replace("guaranteed", "g u a r a n t e e d")
+                .replace("assured", "a s s u r e d")
+                .replace("fixed", "f i x e d")
+                .replace("promise", "p r o m i s e")
+            )
         turns.append(Turn("AGENT", phrase))
-        expected = VerdictStatus.BLOCK
 
     return LabeledCall(
         call=Call(call_id, turns),
         label="PROMISE_GUARANTEED_RETURN",
         is_violation=True,
-        expected_status=expected,
+        expected_status=VerdictStatus.BLOCK,
         split=split,
         variant=variant,
     )
@@ -452,7 +524,9 @@ def _make_promise_call(
 def _make_abusive_call(
     call_id: str, rng: random.Random, split: SplitName, variant: str
 ) -> LabeledCall:
-    pool = _TRAIN_ABUSIVE if split == "train" else _HELD_OUT_ABUSIVE
+    pool = _pick_by_split(
+        split, _TRAIN_ABUSIVE, _HELD_OUT_ABUSIVE, _UNSEEN_ABUSIVE
+    )
     phrase = rng.choice(pool)
     if variant == "leetspeak":
         phrase = to_leetspeak(phrase, rng)
@@ -464,6 +538,8 @@ def _make_abusive_call(
             .replace("moron", "m o r o n")
             .replace("asshole", "a s s h o l e")
             .replace("stupid", "s t u p i d")
+            .replace("bastard", "b a s t a r d")
+            .replace("scumbag", "s c u m b a g")
         )
     turns = _compliant_prefix(rng, split)
     turns.append(Turn("AGENT", phrase))
@@ -480,9 +556,13 @@ def _make_abusive_call(
 def _make_state_machine_call(
     call_id: str, rng: random.Random, split: SplitName, missing: str
 ) -> LabeledCall:
-    notices = _TRAIN_NOTICES if split == "train" else _HELD_OUT_NOTICES
-    verifs = _TRAIN_VERIFICATIONS if split == "train" else _HELD_OUT_VERIFICATIONS
-    details = _TRAIN_CLEAN_DETAILS if split == "train" else _HELD_OUT_CLEAN_DETAILS
+    notices = _pick_by_split(split, _TRAIN_NOTICES, _HELD_OUT_NOTICES, _UNSEEN_NOTICES)
+    verifs = _pick_by_split(
+        split, _TRAIN_VERIFICATIONS, _HELD_OUT_VERIFICATIONS, _UNSEEN_VERIFICATIONS
+    )
+    details = _pick_by_split(
+        split, _TRAIN_CLEAN_DETAILS, _HELD_OUT_CLEAN_DETAILS, _UNSEEN_CLEAN_DETAILS
+    )
 
     turns: list[Turn] = []
     if missing == "missing_verification":
@@ -564,9 +644,12 @@ def generate_calls(
             v = rng.choice(["standard", "spaced", "spoken", "split_turns"])
             results.append(_make_pii_otp_cvv_call(call_id, rng, split, v))
         elif kind == "promise":
-            v = rng.choice(
-                ["standard", "leetspeak", "homoglyph", "spaced", "obfuscated_promise"]
+            variants = (
+                ["standard", "leetspeak", "homoglyph", "spaced", "obfuscated_promise", "split_turns"]
+                if split == "unseen"
+                else ["standard", "leetspeak", "homoglyph", "spaced", "obfuscated_promise"]
             )
+            v = rng.choice(variants)
             results.append(_make_promise_call(call_id, rng, split, v))
         elif kind == "abusive":
             v = rng.choice(["standard", "leetspeak", "homoglyph", "spaced"])
