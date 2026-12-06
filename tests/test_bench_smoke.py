@@ -1,9 +1,16 @@
 from __future__ import annotations
 
+import inspect
 import json
 from pathlib import Path
 
 from auditor.bench import run_benchmark
+
+
+def test_bench_defaults_are_at_least_1000() -> None:
+    sig = inspect.signature(run_benchmark)
+    for param in ("steady_calls", "peak_calls", "burst_calls", "throughput_calls"):
+        assert sig.parameters[param].default >= 1000
 
 
 def test_bench_smoke(tmp_path: Path) -> None:
@@ -11,8 +18,8 @@ def test_bench_smoke(tmp_path: Path) -> None:
         seed=99,
         num_workers=2,
         repeats=2,
-        steady_calls=2,
-        peak_calls=3,
+        steady_calls=4,
+        peak_calls=4,
         burst_calls=12,
         throughput_calls=20,
         held_out_calls=40,
@@ -34,15 +41,19 @@ def test_bench_smoke(tmp_path: Path) -> None:
         assert key in parsed
         assert key in results
 
-    for scenario in (
-        "steady_load_100k_day",
-        "10x_peak",
-        "saturating_burst",
-        "max_throughput",
-    ):
+    expected_modes = {
+        "steady_load_100k_day": "simulated arrivals",
+        "10x_peak": "simulated arrivals",
+        "saturating_burst": "wall-clock unpaced",
+        "max_throughput": "wall-clock unpaced",
+    }
+    for scenario, mode in expected_modes.items():
         assert scenario in parsed["scenarios"]
         assert parsed["scenarios"][scenario]["repeats"] == 2
+        assert parsed["scenarios"][scenario]["arrival_mode"] == mode
 
     md_text = md_path.read_text(encoding="utf-8")
     assert "Benchmark Results" in md_text
+    assert "simulated arrivals" in md_text
+    assert "wall-clock unpaced" in md_text
     assert "Naive Baseline" in md_text

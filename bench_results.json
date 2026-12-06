@@ -9,126 +9,133 @@
     "ruleset_version": "1.0.0"
   },
   "target_100k_day_cps": 1.1574,
-  "total_runtime_s": 60.823,
+  "total_runtime_s": 66.807,
   "scenarios": {
     "steady_load_100k_day": {
+      "arrival_mode": "simulated arrivals",
       "repeats": 3,
-      "calls_per_run": 6,
+      "calls_per_run": 1000,
       "queue_capacity": 64,
       "throughput_cps": {
-        "mean": 1.3832,
-        "stddev": 0.0019
+        "mean": 234.5534,
+        "stddev": 8.2672
       },
       "headroom_vs_100k_day_x": {
-        "mean": 1.1951,
-        "stddev": 0.0017
+        "mean": 202.6541,
+        "stddev": 7.1428
       },
       "elapsed_s": {
-        "mean": 4.3379,
-        "stddev": 0.006
+        "mean": 4.267,
+        "stddev": 0.1528
       },
       "latency_ms": {
         "p50": {
-          "mean": 7.702,
-          "stddev": 0.3017
+          "mean": 4.1574,
+          "stddev": 0.1108
         },
         "p95": {
-          "mean": 11.2005,
-          "stddev": 2.2368
+          "mean": 6.4614,
+          "stddev": 0.4847
         },
         "p99": {
-          "mean": 11.2005,
-          "stddev": 2.2368
+          "mean": 7.7212,
+          "stddev": 1.2175
         },
         "max": {
-          "mean": 11.2005,
-          "stddev": 2.2368
+          "mean": 12.0032,
+          "stddev": 0.4161
         }
       },
       "max_queue_depth": {
-        "mean": 1.0,
+        "mean": 8.0,
         "stddev": 0.0
       },
       "stage2_shed_rate": {
         "mean": 0.0,
         "stddev": 0.0
-      }
+      },
+      "target_arrival_rate_cps": 1.1574,
+      "simulated_span_s": 863.14
     },
     "10x_peak": {
+      "arrival_mode": "simulated arrivals",
       "repeats": 3,
-      "calls_per_run": 36,
+      "calls_per_run": 1000,
       "queue_capacity": 64,
       "throughput_cps": {
-        "mean": 11.848,
-        "stddev": 0.0244
+        "mean": 227.7972,
+        "stddev": 4.6245
       },
       "headroom_vs_100k_day_x": {
-        "mean": 10.2366,
-        "stddev": 0.0211
+        "mean": 196.8168,
+        "stddev": 3.9956
       },
       "elapsed_s": {
-        "mean": 3.0385,
-        "stddev": 0.0063
+        "mean": 4.3911,
+        "stddev": 0.0902
       },
       "latency_ms": {
         "p50": {
-          "mean": 7.0276,
-          "stddev": 0.4338
+          "mean": 4.2729,
+          "stddev": 0.0321
         },
         "p95": {
-          "mean": 10.0438,
-          "stddev": 0.6024
+          "mean": 6.6317,
+          "stddev": 0.2172
         },
         "p99": {
-          "mean": 10.7982,
-          "stddev": 1.0999
+          "mean": 8.6721,
+          "stddev": 1.1833
         },
         "max": {
-          "mean": 10.7982,
-          "stddev": 1.0999
+          "mean": 27.9328,
+          "stddev": 25.7799
         }
       },
       "max_queue_depth": {
-        "mean": 1.0,
+        "mean": 8.0,
         "stddev": 0.0
       },
       "stage2_shed_rate": {
         "mean": 0.0,
         "stddev": 0.0
-      }
+      },
+      "target_arrival_rate_cps": 11.5741,
+      "simulated_span_s": 86.31
     },
     "saturating_burst": {
+      "arrival_mode": "wall-clock unpaced",
       "repeats": 3,
-      "calls_per_run": 400,
+      "calls_per_run": 1000,
       "queue_capacity": 8,
       "throughput_cps": {
-        "mean": 200.1048,
-        "stddev": 22.4113
+        "mean": 226.8999,
+        "stddev": 5.1641
       },
       "headroom_vs_100k_day_x": {
-        "mean": 172.8905,
-        "stddev": 19.3634
+        "mean": 196.0415,
+        "stddev": 4.4618
       },
       "elapsed_s": {
-        "mean": 2.0167,
-        "stddev": 0.2377
+        "mean": 4.4088,
+        "stddev": 0.1015
       },
       "latency_ms": {
         "p50": {
-          "mean": 4.9049,
-          "stddev": 0.6595
+          "mean": 4.134,
+          "stddev": 0.1175
         },
         "p95": {
-          "mean": 7.6994,
-          "stddev": 0.6544
+          "mean": 7.3725,
+          "stddev": 0.3565
         },
         "p99": {
-          "mean": 9.3686,
-          "stddev": 0.2667
+          "mean": 9.5465,
+          "stddev": 0.868
         },
         "max": {
-          "mean": 12.5063,
-          "stddev": 2.5055
+          "mean": 13.2565,
+          "stddev": 3.2081
         }
       },
       "max_queue_depth": {
@@ -136,42 +143,43 @@
         "stddev": 0.0
       },
       "stage2_shed_rate": {
-        "mean": 0.205,
+        "mean": 0.165,
         "stddev": 0.0
       }
     },
     "max_throughput": {
+      "arrival_mode": "wall-clock unpaced",
       "repeats": 3,
       "calls_per_run": 1500,
       "queue_capacity": 256,
       "throughput_cps": {
-        "mean": 194.8859,
-        "stddev": 24.294
+        "mean": 228.8961,
+        "stddev": 8.2613
       },
       "headroom_vs_100k_day_x": {
-        "mean": 168.3814,
-        "stddev": 20.99
+        "mean": 197.7662,
+        "stddev": 7.1378
       },
       "elapsed_s": {
-        "mean": 7.7727,
-        "stddev": 0.9137
+        "mean": 6.5589,
+        "stddev": 0.2381
       },
       "latency_ms": {
         "p50": {
-          "mean": 4.9666,
-          "stddev": 0.5348
+          "mean": 4.2437,
+          "stddev": 0.2189
         },
         "p95": {
-          "mean": 8.6448,
-          "stddev": 1.7324
+          "mean": 6.8252,
+          "stddev": 0.1657
         },
         "p99": {
-          "mean": 10.8337,
-          "stddev": 2.447
+          "mean": 9.0003,
+          "stddev": 0.1412
         },
         "max": {
-          "mean": 17.0823,
-          "stddev": 4.8863
+          "mean": 12.9034,
+          "stddev": 2.437
         }
       },
       "max_queue_depth": {

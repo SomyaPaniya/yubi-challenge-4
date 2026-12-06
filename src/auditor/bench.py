@@ -25,6 +25,9 @@ DEFAULT_SEED = 2026
 @dataclass(frozen=True, slots=True)
 class RunMeasurement:
     calls: int
+    arrival_mode: str
+    target_arrival_rate_cps: float | None
+    simulated_span_s: float | None
     elapsed_s: float
     throughput_cps: float
     headroom_x: float
@@ -56,24 +59,18 @@ def _mean_std(values: list[float]) -> dict[str, float]:
     return {"mean": round(mean_v, 4), "stddev": round(std_v, 4)}
 
 
-async def _run_paced_scenario(
+async def _run_simulated_arrival_scenario(
     pipeline: AuditPipeline,
     calls: list[Call],
     rate_cps: float,
-) -> tuple[list[float], float]:
-    """Submit calls paced at target rate_cps and return per-call latencies + elapsed_s."""
+) -> tuple[list[float], float, float]:
+    """Assign simulated arrival timestamps at rate_cps, process without sleeping, return latencies + busy_s + span_s."""
+    arrival_timestamps_s = [idx / rate_cps for idx in range(len(calls))]
+    simulated_span_s = arrival_timestamps_s[-1] if arrival_timestamps_s else 0.0
     start = time.perf_counter()
-    tasks: list[asyncio.Task[Any]] = []
-    interval = 1.0 / rate_cps
-    for idx, call in enumerate(calls):
-        target_time = start + idx * interval
-        delay = target_time - time.perf_counter()
-        if delay > 0:
-            await asyncio.sleep(delay)
-        tasks.append(asyncio.create_task(pipeline.audit_one(call)))
-    verdicts = await asyncio.gather(*tasks)
-    elapsed_s = time.perf_counter() - start
-    return [v.latency_ms for v in verdicts], elapsed_s
+    verdicts = await pipeline.audit_batch(calls)
+    busy_s = time.perf_counter() - start
+    return [v.latency_ms for v in verdicts], busy_s, simulated_span_s
 
 
 async def _run_burst_scenario(
@@ -105,11 +102,17 @@ def _measure_single_run(
         per_call_timeout_s=5.0,
     )
     if rate_cps is not None:
-        latencies, elapsed_s = asyncio.run(
-            _run_paced_scenario(pipeline, calls, rate_cps)
+        arrival_mode = "simulated arrivals"
+        latencies, elapsed_s, simulated_span_s = asyncio.run(
+            _run_simulated_arrival_scenario(pipeline, calls, rate_cps)
         )
+        target_rate: float | None = round(rate_cps, 4)
+        span_s: float | None = round(simulated_span_s, 2)
     else:
+        arrival_mode = "wall-clock unpaced"
         latencies, elapsed_s = asyncio.run(_run_burst_scenario(pipeline, calls))
+        target_rate = None
+        span_s = None
 
     sorted_lat = sorted(latencies)
     throughput = len(calls) / elapsed_s if elapsed_s > 0 else 0.0
@@ -118,6 +121,9 @@ def _measure_single_run(
 
     return RunMeasurement(
         calls=len(calls),
+        arrival_mode=arrival_mode,
+        target_arrival_rate_cps=target_rate,
+        simulated_span_s=span_s,
         elapsed_s=elapsed_s,
         throughput_cps=throughput,
         headroom_x=headroom,
@@ -133,7 +139,8 @@ def _measure_single_run(
 
 
 def _aggregate_runs(runs: list[RunMeasurement]) -> dict[str, Any]:
-    return {
+    out: dict[str, Any] = {
+        "arrival_mode": runs[0].arrival_mode if runs else "wall-clock unpaced",
         "repeats": len(runs),
         "calls_per_run": runs[0].calls if runs else 0,
         "queue_capacity": runs[0].queue_capacity if runs else 0,
@@ -149,6 +156,10 @@ def _aggregate_runs(runs: list[RunMeasurement]) -> dict[str, Any]:
         "max_queue_depth": _mean_std([float(r.max_queue_depth) for r in runs]),
         "stage2_shed_rate": _mean_std([r.shed_rate for r in runs]),
     }
+    if runs and runs[0].target_arrival_rate_cps is not None:
+        out["target_arrival_rate_cps"] = runs[0].target_arrival_rate_cps
+        out["simulated_span_s"] = runs[0].simulated_span_s
+    return out
 
 
 def _prf(tp: int, fp: int, fn: int) -> dict[str, float | int]:
@@ -276,8 +287,8 @@ def _render_markdown(results: dict[str, Any]) -> str:
         "",
         "## Load & Latency Scenarios (3-Run Mean ± Stddev)",
         "",
-        "| Scenario | Calls/Run | Throughput (calls/s) | Headroom (x 100k/day) | p50 (ms) | p95 (ms) | p99 (ms) | max (ms) | Max Queue Depth | Stage 2 Shed Rate |",
-        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| Scenario | Arrival Mode | Calls/Run | Throughput (calls/busy s) | Headroom (x 100k/day) | p50 (ms) | p95 (ms) | p99 (ms) | max (ms) | Max Queue Depth | Stage 2 Shed Rate |",
+        "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for name, data in results["scenarios"].items():
         lat = data["latency_ms"]
@@ -286,7 +297,7 @@ def _render_markdown(results: dict[str, Any]) -> str:
         qd = data["max_queue_depth"]
         sr = data["stage2_shed_rate"]
         lines.append(
-            f"| `{name}` | {data['calls_per_run']} | "
+            f"| `{name}` | {data['arrival_mode']} | {data['calls_per_run']} | "
             f"{tp['mean']:.2f} ± {tp['stddev']:.2f} | "
             f"{hr['mean']:.2f}x ± {hr['stddev']:.2f}x | "
             f"{lat['p50']['mean']:.2f} ± {lat['p50']['stddev']:.2f} | "
@@ -330,9 +341,9 @@ def run_benchmark(
     seed: int = DEFAULT_SEED,
     num_workers: int = 8,
     repeats: int = 3,
-    steady_calls: int = 6,
-    peak_calls: int = 36,
-    burst_calls: int = 400,
+    steady_calls: int = 1000,
+    peak_calls: int = 1000,
+    burst_calls: int = 1000,
     throughput_calls: int = 1500,
     held_out_calls: int = 1200,
     output_dir: Path | None = None,

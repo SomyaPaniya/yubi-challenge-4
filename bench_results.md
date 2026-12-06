@@ -7,16 +7,16 @@
 - **Workers:** 8
 - **Seed:** 2026
 - **Target Baseline:** 100,000/day (1.1574 calls/s)
-- **Total Benchmark Runtime:** 60.823s
+- **Total Benchmark Runtime:** 66.807s
 
 ## Load & Latency Scenarios (3-Run Mean ± Stddev)
 
-| Scenario | Calls/Run | Throughput (calls/s) | Headroom (x 100k/day) | p50 (ms) | p95 (ms) | p99 (ms) | max (ms) | Max Queue Depth | Stage 2 Shed Rate |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `steady_load_100k_day` | 6 | 1.38 ± 0.00 | 1.20x ± 0.00x | 7.70 ± 0.30 | 11.20 ± 2.24 | 11.20 ± 2.24 | 11.20 ± 2.24 | 1.0/64 | 0.0% |
-| `10x_peak` | 36 | 11.85 ± 0.02 | 10.24x ± 0.02x | 7.03 ± 0.43 | 10.04 ± 0.60 | 10.80 ± 1.10 | 10.80 ± 1.10 | 1.0/64 | 0.0% |
-| `saturating_burst` | 400 | 200.10 ± 22.41 | 172.89x ± 19.36x | 4.90 ± 0.66 | 7.70 ± 0.65 | 9.37 ± 0.27 | 12.51 ± 2.51 | 4.0/8 | 20.5% |
-| `max_throughput` | 1500 | 194.89 ± 24.29 | 168.38x ± 20.99x | 4.97 ± 0.53 | 8.64 ± 1.73 | 10.83 ± 2.45 | 17.08 ± 4.89 | 8.0/256 | 0.0% |
+| Scenario | Arrival Mode | Calls/Run | Throughput (calls/busy s) | Headroom (x 100k/day) | p50 (ms) | p95 (ms) | p99 (ms) | max (ms) | Max Queue Depth | Stage 2 Shed Rate |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `steady_load_100k_day` | simulated arrivals | 1000 | 234.55 ± 8.27 | 202.65x ± 7.14x | 4.16 ± 0.11 | 6.46 ± 0.48 | 7.72 ± 1.22 | 12.00 ± 0.42 | 8.0/64 | 0.0% |
+| `10x_peak` | simulated arrivals | 1000 | 227.80 ± 4.62 | 196.82x ± 4.00x | 4.27 ± 0.03 | 6.63 ± 0.22 | 8.67 ± 1.18 | 27.93 ± 25.78 | 8.0/64 | 0.0% |
+| `saturating_burst` | wall-clock unpaced | 1000 | 226.90 ± 5.16 | 196.04x ± 4.46x | 4.13 ± 0.12 | 7.37 ± 0.36 | 9.55 ± 0.87 | 13.26 ± 3.21 | 4.0/8 | 16.5% |
+| `max_throughput` | wall-clock unpaced | 1500 | 228.90 ± 8.26 | 197.77x ± 7.14x | 4.24 ± 0.22 | 6.83 ± 0.17 | 9.00 ± 0.14 | 12.90 ± 2.44 | 8.0/256 | 0.0% |
 
 ## Held-Out Quality: Full Auditor vs Naive Regex Baseline
 
